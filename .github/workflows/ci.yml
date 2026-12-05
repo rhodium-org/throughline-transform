@@ -12,18 +12,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [blacksmith-4vcpu-ubuntu-2404, blacksmith-6vcpu-macos-latest]
+        os: [ubuntu-latest, macos-latest]
         python-version: ["3.12"]
         include:
           # Prove the supported floor (Python >= 3.11).
-          - os: blacksmith-4vcpu-ubuntu-2404
+          - os: ubuntu-latest
             python-version: "3.11"
           # And every newer Python minor release (SR-0020).
-          - os: blacksmith-4vcpu-ubuntu-2404
+          - os: ubuntu-latest
             python-version: "3.13"
-          - os: blacksmith-4vcpu-ubuntu-2404
+          - os: ubuntu-latest
             python-version: "3.14"
-          - os: blacksmith-6vcpu-macos-latest
+          - os: macos-latest
             python-version: "3.14"
     steps:
       - uses: actions/checkout@v5
