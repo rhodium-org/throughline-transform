@@ -9,6 +9,7 @@ uv tool install --python 3.13 --managed-python throughline-transform --with-exec
 tl-transform md      -C idd             # Markdown, written by the tool itself
 tl-transform notes   -C idd             # a folder of notes for Obsidian (zip)
 tl-transform notes   -C idd --folder    # …or the folder itself, ready to open as a vault
+tl-transform kiro    -C . --folder      # .kiro/: steering and an EARS requirements spec for Kiro
 tl-transform csv     -C idd             # one row per item, a links file, a file per cited source (zip)
 tl-transform xlsx    -C idd             # the same as a read-only workbook that still sorts and filters
 tl-transform docx    -C idd             # a Word document: title page, contents, a heading per item
@@ -82,6 +83,7 @@ second, and is run as a command — its command line is the surface it publishes
 |---|---|
 | `md` | The tool's own document: a summary, a catalogue of every item in full, the mirrored clauses of adopted sources. `--body table` or `both` for a one-line-per-item table, `--matrix` for one traceability matrix per grounding link type, `--markers` to keep the region markers so `tl docs` can refill the file later. |
 | `notes` | One Markdown note per item in a folder per register: YAML front matter as properties (type, status, attributes, the title as an alias, a tag each for type and status), a heading of the identifier and title, the item's words, rationale and links, then what links to it — `Implements this`, `Derives from this` — every identifier a `[[wikilink]]`. Cited clauses under `sources/<namespace>/`, the colon in their name replaced by a space. Open the folder as an Obsidian vault: the graph view is the intent graph, and a note's backlinks are what rests on it. |
+| `kiro` | The `.kiro/` folder [Kiro](https://kiro.dev) reads. `steering/intents.md`, `constraints.md` and `non-goals.md` (front matter `inclusion: always`) hold those items' blocks as `tl docs` writes them. `specs/<project>/requirements.md` lists every live requirement as Kiro's *Requirement n* with its UID and grounding chain and EARS acceptance criteria made by a fixed template: `THE SYSTEM SHALL` and the requirement's own statement, then `THE SYSTEM SHALL pass <TEST>:` and each verifying item's statement. No word is reworded; a requirement with no statement stops the export by name. The mapping is [throughline-kiro-bridge](https://github.com/rhodium-org/throughline-kiro-bridge)'s. |
 | `csv` | A zip of one file of items (or one per register with `--split per-register`), `links.csv` with one row per link naming the sheet at each end, one file per cited source, and the provenance. |
 | `xlsx` | The same as sheets, read-only by recommendation with the structure locked and no password. Sorting and filtering stay allowed; a spreadsheet nobody can sort is one nobody can review. |
 | `docx` | A title page with the provenance, a contents field Word fills in, a section per register, a heading per item with its type and status beneath, its words as a quotation, its rationale, its attributes in small print, and one appendix per cited source. |

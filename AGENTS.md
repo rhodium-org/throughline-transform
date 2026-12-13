@@ -9,7 +9,7 @@
 This repository is **throughline-transform**, the command-line tool (`tl-transform`)
 that turns a [throughline](https://github.com/rhodium-org/throughline) requirements
 graph on disk — committed or not — into the forms its readers open: Markdown, a
-folder of Obsidian notes, CSV, an Excel workbook, a Word document, or a print-ready
+folder of Obsidian notes, a Kiro `.kiro/` folder, CSV, an Excel workbook, a Word document, or a print-ready
 HTML page. It is compose-aware: a graph that declares `[[sources]]` is read through
 `tl`, which composes its sources itself. It is self-hosting: its own requirements
 live under [`idd/`](idd).
