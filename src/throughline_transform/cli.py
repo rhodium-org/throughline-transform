@@ -20,6 +20,7 @@ Exit codes: 0 written · 1 the tool or the file system refused · 2 usage.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -29,6 +30,7 @@ from throughline.version import distribution_version as _v
 from . import markdown as md
 from .blocks import as_blocks, to_json
 from .html import to_html
+from .kiro import to_kiro
 from .model import Graph, narrowed, register_titles, source_titles
 from .notes import to_notes
 from .office import to_docx, to_xlsx
@@ -38,9 +40,15 @@ from .project import TransformError, find_graph, load
 from .provenance import TREE_WORDS, Provenance, provenance_of, stated
 from .tables import Table, cited_sources, file_name, links_of, per_register, to_csv, whole_graph
 
-FORMATS = ("md", "notes", "csv", "xlsx", "docx", "html", "blocks")
+FORMATS = ("md", "notes", "csv", "xlsx", "docx", "html", "blocks", "kiro")
 PROSE = ("md", "docx", "html", "blocks")
-FOLDERS = ("notes", "csv")
+FOLDERS = ("notes", "csv", "kiro")
+
+
+def spec_name(graph: Graph) -> str:
+    """The Kiro spec's folder name: the graph's project name, lower case, words joined by hyphens."""
+    name = str(graph.config.get("project", {}).get("name", "") or "throughline")
+    return "-".join(re.findall(r"[a-z0-9]+", name.lower())) or "throughline"
 
 
 def version_string() -> str:
@@ -56,7 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("format", choices=FORMATS, help="what to produce")
     p.add_argument("-C", dest="directory", metavar="DIR", help="the directory holding throughline.toml")
     p.add_argument("-o", dest="output", metavar="PATH", help="where to write; a name is chosen from the graph if omitted")
-    p.add_argument("--folder", action="store_true", help="notes, csv: write the files into a folder instead of a zip")
+    p.add_argument("--folder", action="store_true", help="notes, csv, kiro: write the files into a folder instead of a zip")
     p.add_argument(
         "--body",
         choices=("catalog", "table", "both"),
@@ -123,6 +131,12 @@ def produce(graph: Graph, root: Path, fmt: str, opts: md.Options, provenance: Pr
         if fmt == "blocks":
             return utf8(to_json(blocks, provenance.lines(), provenance.record())), f"{stem}-blocks.json"
         return utf8(to_html(blocks, provenance)), f"{stem}.html"
+
+    if fmt == "kiro":
+        text = md.to_markdown(
+            root, graph, replace(opts, body="catalog", matrix=False, stats=False, markers=False), provenance
+        )
+        return to_kiro(text, graph, provenance, spec_name(graph)), f"{stem}-kiro"
 
     if fmt == "notes":
         text = md.to_markdown(

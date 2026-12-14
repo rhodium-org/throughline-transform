@@ -1,0 +1,17 @@
+uid: UR-0009
+type: user_requirement
+status: proposed
+title: A graph is taken to Kiro as steering and a requirements spec
+text: 'A team that builds with Kiro gets, from one command, the .kiro folder Kiro
+  reads: steering that carries the graph''s intents, constraints and non-goals, and
+  a requirements spec in EARS, each line traceable to its item, so Kiro''s agent
+  works from the ratified graph and not from prose written beside it.'
+rationale: Henry asked for it on 13 December 2026, as an export beside the others
+  (rhodium-org/cluster#292). The mapping is specified in rhodium-org/throughline-kiro-bridge.
+normative: true
+links:
+- target: INT-0001
+  type: derives_from
+  stamp: sha256:5c8c4b4356e989b22048214676015a60315e57254b6ebf8bb963d7948a4ea541
+attrs:
+  origin: ai
