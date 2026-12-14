@@ -33,6 +33,21 @@ def _tl(root: Path, *args: str, compose: bool = False) -> str:
     return done.stdout
 
 
+def _register_takes_type() -> bool:
+    """Whether the installed tl's ``register new`` takes ``--type``.
+
+    tl 6 makes a register with the item type it holds and requires the flag
+    (tl SR-0351); tl before 4.0 refuses it as an unrecognised argument. The
+    freshness floor job runs this suite against the declared minimum
+    (3.11.1), so the fixture asks the tool rather than assuming either.
+    """
+    exe = BIN / "tl"
+    if not exe.exists():  # pragma: no cover - only when the suite runs outside its venv
+        exe = Path(shutil.which(exe.name) or exe.name)
+    done = subprocess.run([str(exe), "register", "new", "--help"], capture_output=True, text=True, encoding="utf-8")
+    return "--type" in done.stdout
+
+
 def _init(root: Path, name: str) -> None:
     root.mkdir(parents=True)
     _tl(root, "init", "--name", name, "--no-defaults")
@@ -71,14 +86,16 @@ implements   = { from = ["system_requirement"], to = ["user_requirement"] }
 
 """
     config.write_text(head + model + tail, encoding="utf-8")
-    # tl 6 makes a register with the item type it holds (tl SR-0351).
+    # tl 6 makes a register with the item type it holds (tl SR-0351); older tl
+    # has no such flag.
+    typed = _register_takes_type()
     for prefix, folder, title, type_ in (
         ("INT", "intents", "Intents", "intent"),
         ("NG", "non-goals", "Non-goals", "non_goal"),
         ("UR", "user-requirements", "User requirements", "user_requirement"),
         ("SR", "system-requirements", "System requirements", "system_requirement"),
     ):
-        _tl(root, "register", "new", prefix, folder, "--title", title, "--type", type_)
+        _tl(root, "register", "new", prefix, folder, "--title", title, *(("--type", type_) if typed else ()))
 
 
 def _new(root: Path, prefix: str, type_: str, title: str, text: str, **kw: str) -> str:
