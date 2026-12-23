@@ -10,6 +10,7 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -146,9 +147,30 @@ def _capture(capsys, argv):
     return code, out.out, out.err
 
 
-def test_a_quick_run_says_nothing_on_stderr(plain_graph: Path, tmp_path: Path, capsys: pytest.CaptureFixture):
+def test_a_quick_run_says_nothing_on_stderr(plain_graph: Path, tmp_path: Path, capsys: pytest.CaptureFixture, monkeypatch: pytest.MonkeyPatch):
+    """Every step finishes inside its second here, however slow the machine:
+    the second is counted by a timer that never runs out."""
+    from throughline_transform import progress
+
+    timers = []
+
+    class Unelapsed:
+        def __init__(self, interval, function, args=()):
+            self.interval, self.calls = interval, []
+            timers.append(self)
+
+        def start(self):
+            self.calls.append("start")
+
+        def cancel(self):
+            self.calls.append("cancel")
+
+    monkeypatch.setattr(progress, "threading", SimpleNamespace(Timer=Unelapsed))
     code, out, err = _capture(capsys, ["md", "-C", str(plain_graph), "-o", str(tmp_path / "q.md")])
     assert code == 0 and err == "" and str(tmp_path / "q.md") in out
+    # Each step was given a second, and its word was called off when it finished.
+    assert timers
+    assert [(t.interval, t.calls) for t in timers] == [(1.0, ["start", "cancel"])] * len(timers)
 
 
 def test_a_slow_step_is_named_once_on_stderr(composed_graph: Path, tmp_path: Path, capsys: pytest.CaptureFixture, monkeypatch: pytest.MonkeyPatch):
