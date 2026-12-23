@@ -12,7 +12,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # One macOS job on Intel, the other below on Apple silicon: both
+        # processors are tested, and a shortage of one does not stop both.
+        os: [ubuntu-latest, macos-15-intel]
         python-version: ["3.12"]
         include:
           # Prove the supported floor (Python >= 3.11).
