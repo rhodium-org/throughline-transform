@@ -1,0 +1,36 @@
+uid: SR-0022
+type: system_requirement
+status: proposed
+title: A kiro output is steering files and an EARS requirements spec, cut from the
+  catalogue
+text: 'The kiro output is a folder: .kiro/steering/intents.md, constraints.md and
+  non-goals.md, each the blocks of those items as tl docs writes them under front
+  matter inclusion: always, a file only where the graph holds such items; and .kiro/specs/<project
+  name>/requirements.md. The spec lists every requirement (a requirement, an nfr,
+  or a type ending _requirement) not rejected, deleted, withdrawn or deferred, in
+  the order tl docs writes them, each as Requirement n: its UID and title, its UID
+  and grounding chain (the first ground link each step up to a root type), and acceptance
+  criteria: 1. THE SYSTEM SHALL followed by its quoted statement; then, for each
+  item that verifies it, THE SYSTEM SHALL pass <UID>: followed by that item''s statement.
+  The template adds those words alone. The introduction carries the provenance and
+  names the item types not projected, with their counts. A requirement or verifying
+  item with no statement stops the output with an error naming it. The same graph
+  gives the same bytes.'
+rationale: 'rhodium-org/throughline-kiro-bridge REQ-0001 to REQ-0004, REQ-0006 and
+  NFR-0001. EARS by a fixed template keeping the graph''s words, never a rewording
+  (Henry, 13 December 2026), so NG-0001 holds: THE SYSTEM SHALL is container text,
+  as front matter is. Steering is the item blocks whole, since an agent reads the
+  rationale too.'
+normative: true
+links:
+- target: UR-0009
+  type: implements
+  stamp: sha256:567bc87e0479b0d869b04ce11ea7ba5c12e38e306a65de7d59d31743861c6317
+attrs:
+  origin: ai
+  priority: should
+  verification: 'tests/test_kiro.py: on the plain fixture, the folder holds intents
+    and non-goals steering with front matter and the tool''s blocks, and a spec listing
+    every requirement once with THE SYSTEM SHALL and its own statement, two lines
+    joined, and its grounding to the intent; two runs give the same bytes; a requirement
+    whose quoted lines are removed stops the output naming it.'
